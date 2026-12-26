@@ -1,0 +1,69 @@
+{
+  "master_seed": 20261224,
+  "development_seed": [
+    17,
+    41
+  ],
+  "ensemble_seed": [
+    17,
+    41,
+    83,
+    127,
+    251
+  ],
+  "arms": [
+    "Plain",
+    "Perm",
+    "PermAE",
+    "Real",
+    "RealAE",
+    "Pair",
+    "Shift"
+  ],
+  "primary": "RealAE",
+  "reference": "PermAE",
+  "input": "retained training AP; RSSI scaled [-110,-30], missing amplitude 0, presence 0",
+  "encoder": [
+    96,
+    24
+  ],
+  "regressor": 48,
+  "train": {
+    "epochs": 82,
+    "step": 2,
+    "epoch_min": 12,
+    "batch": 128,
+    "lr": 0.003,
+    "weight_decay": 0.0005,
+    "dropout": 0.1,
+    "reconstruction": 0.25,
+    "mask_bce": 0.12,
+    "align": 0.2,
+    "bias": 6,
+    "optimizer": "AdamW",
+    "position": "SmoothL1 beta 0.5",
+    "clip_norm": 5
+  },
+  "prefix": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "selection": "min validation mean m over prefixes 1:4, folds and development seeds. Earliest tie. Refit with all development data.",
+  "deployment": "RealAE, five-seed mean. Stop on novelty and displacement from prior prefix, no true label, by scan 4. Calibration with held-out HPS OOF or Library validation, mean budget <=2.6 scans.",
+  "interval": "sample-weighted differences; resample positions for HPS / months for LIB; 10000 paired draws",
+  "sparse": {
+    "train": true,
+    "levels": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "matched": "Uniformly sample a subset of identical cardinality, independently permute retained signed RSSI differences. Match before clipping."
+  },
+  "ablations": "Main planned contrast benefit = PermAE loss - RealAE loss at first scan. Report all arms, mean, median, RMSE, P90, maximum.",
+  "version": "1.0.0",
+  "test": "OpenHPS 120 queries. Library S3 months 2-25, A5 month 25. Train separate models per site."
+}

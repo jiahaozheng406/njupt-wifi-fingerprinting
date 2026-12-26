@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wi-Fi 指纹定位 | 逐帧推断</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1440px;padding:22px 3.3%;background:#fff;color:#241e1c;font:16px/1.55 "Times New Roman",SimSun,serif;font-variant-numeric:tabular-nums}h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:1.3px}h2{font-size:18px;line-height:1.5}header,.label,nav,section>div.title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:17px;border-bottom:2px solid #302727}header b{font-size:19px;color:#8a213c}small,.minor{font-size:14px;color:#665955}nav{padding:13px 0 14px;border-bottom:1px solid #d1c7be;justify-content:flex-start}button,select,input{font:inherit;color:#342725;font-size:16px}button,select{background:#fff;padding:5px 10px;border:1px solid #bfb5ac;border-radius:3px;cursor:pointer}button:hover,select:hover{border-color:#a12540}button.active,#run{background:#90263e;border-color:#90263e;color:#fff}main{display:grid;grid-template-columns:55fr 45fr;gap:25px;margin-top:20px}main>section{min-width:0}.title{margin-bottom:8px}.title>span,b{color:#96203e}#wrap{position:relative;background:#fcfbf8;border:1px solid #dbd5cf}#map{display:block;width:100%;aspect-ratio:1.56}#keys{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;margin-top:6px}.legend{font-size:15px}.red{color:#b71f49}.teal{color:#076a6b}.indigo{color:#343470}table{border-collapse:collapse;width:100%;border-top:1.5px solid;border-bottom:1.5px solid;font-size:16px}th,td{padding:8px 4px;white-space:nowrap;text-align:right}th:first-child,td:first-child{text-align:center}th{background:#efefef;font-weight:400;border-bottom:1px solid #8b837e}td{border-top:1px solid #eee9e6}tbody tr{cursor:pointer}tbody tr:hover{background:#fcf4e7}tr.chosen{background:#fff0db;font-weight:bold}#status{margin:12px 0 14px;padding:9px 12px;border-left:3px solid #ce724c;background:#fff9ee;min-height:64px}#params{display:grid;grid-template-columns:auto 1fr auto 60px;align-items:center;gap:9px 12px}#params select{min-width:0;width:100%}#bias{width:100%;accent-color:#a62742}#v{font-size:16px;text-align:right}#sum{margin:12px 0 0;border-top:1px solid #c1b9ae;padding-top:10px;display:flex;gap:12px;justify-content:space-between;align-items:center}#run{margin-left:auto}#segment{display:inline-flex;gap:4px}#segment button{padding:4px 11px}footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #cbc1b9;padding-top:10px;margin-top:18px;color:#61534c;font-size:14px}#note{margin-top:12px;min-height:24px}#rssi{display:block;width:100%;height:80px}label{font-weight:bold}#picked{font-size:16px}#csv{color:#275c5a;text-decoration:underline;cursor:pointer}.big{font-size:19px}.cap{margin-top:15px;padding-bottom:4px;border-bottom:1px solid #d0c8c0}
+@media(max-width:900px){body{padding:14px}main{display:block}main section+section{margin-top:19px}h1{font-size:23px}#params{grid-template-columns:82px 1fr 29px 57px;gap:7px}nav{gap:7px}#map{aspect-ratio:1.35}th,td{font-size:14px;padding:6px 2px}#sum{flex-wrap:wrap}#keys{gap:9px}#v{font-size:13px}#picked{width:100%}button,select{font-size:14px}#wrap{overflow:hidden}.title{gap:4px}header{gap:5px}}
+</style><body>
+<header><div><h1>短窗扫描与室内定位误差</h1><small>OpenHPS　/　单层平面　·　120 条查询　·　5 个模型联合推理</small></div><div><b>南京邮电大学</b><br><small>无线定位技术 · 课程项目</small></div></header>
+<nav><label for="sid">查询</label><select id="sid"></select><button id="prev">上一条</button><button id="next">下一条</button><button data-id="102">重复帧改善</button><button data-id="50">重复帧退化</button><button data-id="86">非重复帧</button><span id="picked"></span></nav>
+<main>
+<section>
+<div class="title"><h2>平面位置与估计偏差</h2><div id="segment"></div><button id="zoom">局部放大</button></div>
+<div id="wrap"><canvas id="map"></canvas></div>
+<div id="keys"><span class="legend">✚ 参考真值</span><span class="legend red">● 短窗 DAE</span><span class="legend teal">◆ 加权近邻</span><span class="legend indigo">○ 先前估计</span></div>
+<div class="label cap"><h2>本帧信号强度 / dBm</h2><span class="minor" id="strong"></span></div>
+<canvas id="rssi"></canvas></section>
+<section><div class="title"><h2>按到达次序累积</h2><span id="csv" tabindex="0" role="button">导出本次 CSV</span></div>
+<table><thead><tr><th>帧</th><th>相对时间 / s</th><th>新增</th><th>累计</th><th>DAE / m</th><th>近邻 / m</th></tr></thead><tbody id="list"></tbody></table>
+<p id="status" aria-live="polite">读取记录中…</p>
+<div class="label" style="margin:14px 0 10px"><h2>输入干预</h2><span class="minor">整段扫描同步调整</span></div>
+<div id="params"><label for="drop">删除地址</label><select id="drop"></select><label for="k">K</label><select id="k"></select><label for="bias">信号偏移</label><input type="range" min="-12" max="12" value="0" id="bias" style="grid-column:2/4"><span id="v">0 dB</span></div>
+<div id="sum"><button id="reset">原始输入</button><span id="time" class="minor"></span><button id="run">重新定位</button></div>
+<p id="note"></p><p class="minor" id="output"></p></section></main>
+<footer><span>本机回放　·　真值仅在浏览器评分时使用。时间为相对首帧的记录间隔。</span><span>底图与数据　OpenHPS, 2021　/　doi:10.5281/zenodo.4744380</span></footer>
+<script>
+const $=id=>document.getElementById(id);let data,out,frames,now=1,zoom=false,ticket=0;
+const base=new Image(),clr=['#231b1c','#b71f49','#08676b','#373476'];const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]), fmt=x=>x.toFixed(3), pair=x=>'('+x.map(t=>t.toFixed(2)).join(', ')+')';
+for(let i=1;i<=120;i++)$('sid').add(new Option('HPS-TE'+String(i).padStart(5,'0'),i));
+for(let i=1;i<=20;i++)$('k').add(new Option(i,i));
+for(let i=0;i<4;i++){let b=document.createElement('button');b.textContent='帧 '+(i+1);b.onclick=()=>{now=i;draw()};$('segment').append(b)}
+function canvas(name){let c=$(name),d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;let g=c.getContext('2d');g.scale(d,d);return [g,w,h]}
+function map(){
+ let [g,w,h]=canvas('map'),pt=out.tracks[now],xy=[data.truth,pt.xy,pt.knn],old=out.tracks.slice(0,now).map(p=>p.xy);
+ const dx=(76.431743-25.409688)/10,rr=3923*.060413/dx,tt=(190.1592+.8408)/dx,bb=tt-3168*.06029/dx;
+ let xs=xy.map(v=>v[0]),ys=xy.map(v=>v[1]);
+ let mi=zoom?Math.min(...xs)-2:-.45,ma=zoom?Math.max(...xs)+2:rr+.45,lo=zoom?Math.min(...ys)-2:bb-.6,hi=zoom?Math.max(...ys)+2:tt+.6;
+ let s=Math.min((w-12)/(ma-mi),(h-14)/(hi-lo)),cx=(ma+mi)/2,cy=(hi+lo)/2;
+ const X=u=>w/2+s*(u-cx),Y=v=>h/2-s*(v-cy);
+ g.fillStyle='#fffcf7';g.fillRect(0,0,w,h);g.globalAlpha=.49;g.drawImage(base,X(0),Y(tt),rr*s,(tt-bb)*s);g.globalAlpha=1;
+ for(let i of [2,1]){g.strokeStyle=clr[i];g.setLineDash(i===2?[5,3]:[]);g.lineWidth=2.1;g.beginPath();g.moveTo(X(xy[0][0]),Y(xy[0][1]));g.lineTo(X(xy[i][0]),Y(xy[i][1]));g.stroke()}
+ g.setLineDash([]);for(let [x,y]of old){g.strokeStyle=clr[3];g.lineWidth=1.4;g.beginPath();g.arc(X(x),Y(y),5,0,2*Math.PI);g.stroke()}
+ for(let i of [2,1,0]){let [x,y]=xy[i];g.save();g.translate(X(x),Y(y));g.fillStyle=clr[i];g.strokeStyle='white';g.lineWidth=1.4;g.beginPath();
+ if(i===0){g.rect(-9,-2,18,4);g.rect(-2,-9,4,18)}else if(i===1){g.arc(0,0,6,0,2*Math.PI)}else{g.rotate(Math.PI/4);g.rect(-5,-5,10,10)}
+ g.stroke();g.fill();g.restore()}
+ let bar=zoom?1:5;g.fillStyle='rgba(255,255,255,.93)';g.fillRect(9,h-33,s*bar+48,26);g.fillStyle='#242022';g.fillRect(17,h-20,s*bar,2);g.font='14px Times New Roman';g.fillText(bar+' m',22+s*bar,h-15);
+}
+function draw(){if(!out||!base.complete)return;
+ map();let row=out.tracks[now],e=dist(row.xy,data.truth);
+ $('list').innerHTML=out.tracks.map((t,i)=>'<tr class="'+(i===now?'chosen':'')+'">'+[t.t,fmt(t.ms/1000),t.new??'–',t.known,fmt(dist(t.xy,data.truth)),fmt(dist(t.knn,data.truth))].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+ [...$('list').children].forEach((e,i)=>e.onclick=()=>{now=i;draw()});[...$('segment').children].forEach((b,i)=>b.className=i===now?'active':'');
+ let a=out.stop,b=out.guard;let dup=!out.tracks[1].changed;
+ $('status').innerHTML='<b>原规则第 '+a+' 帧，防重规则第 '+b+' 帧</b><br>'+(dup?'首两帧完全相同，间隔 '+out.tracks[1].ms+' ms。':'首两帧信号不同。')+' 误差 '+fmt(dist(out.tracks[a-1].xy,data.truth))+' → '+fmt(dist(out.tracks[b-1].xy,data.truth))+' m。';
+ $('note').innerHTML='<b class="big">第 '+(now+1)+' 帧　'+fmt(e)+' m</b>　'+pair(row.xy);
+ $('output').textContent='真值 '+pair(data.truth)+' m　·　近邻 '+pair(row.knn)+' m';
+ const arr=Object.entries(frames[now].signals).sort((a,b)=>b[1]-a[1]);$('strong').textContent=arr.length+' 个　'+arr[0][0]+'　'+arr[0][1]+' dBm';
+ let [g,w,h]=canvas('rssi');g.font='12px Times New Roman';g.fillStyle='#61534c';for(let v of [-40,-70,-100]){let y=7+(-v-30)*.84;g.fillText(v,2,y+4);g.fillStyle='#dfdad3';g.fillRect(36,y,w-36,1);g.fillStyle='#61534c'}
+ for(let [s,v] of arr){let xx=37+(w-44)*Number(s.slice(4))/220;let yy=7+(-v-30)*.84;g.fillStyle=s===arr[0][0]?clr[1]:clr[2];g.fillRect(xx-1,yy,2,h-yy-4)}
+}
+async function run(){let id=++ticket;let drop=$('drop').value,bias=Number($('bias').value);
+ frames=data.frames.map(r=>({ms:r.ms,signals:Object.fromEntries(Object.entries(r.signals).filter(([n,v])=>n!==drop).map(([n,v])=>[n,Math.min(-1,Math.max(-127,v+bias))]))}));
+ let st=performance.now();let response=await fetch('/predict',{method:'POST',body:JSON.stringify({frames,k:Number($('k').value)})});let z=await response.json();if(id!==ticket)return;if(z.error){$('status').textContent=z.error;return}
+ out=z;$('time').textContent='本机往返 '+(performance.now()-st).toFixed(1)+' ms';$('picked').textContent='朝向 '+data.angle+'°';draw();document.body.dataset.ready=data.id
+}
+function init(){ $('bias').value=0;$('v').textContent='0 dB';$('k').value=5;$('drop').value='';}
+async function go(n){const token=++ticket;$('sid').value=1+(n+119)%120;document.body.dataset.ready='';let q=await(await fetch('/sample?id='+$('sid').selectedOptions[0].text)).json();if(ticket!==token)return;data=q;out=null;now=1;
+ $('drop').innerHTML='<option value="">不删除</option>';let keys=[...new Set(data.frames.flatMap(f=>Object.keys(f.signals)))].sort();for(const k of keys)$('drop').add(new Option(k,k));init();await run()}
+$('sid').onchange=()=>go(+$('sid').value);$('prev').onclick=()=>go(+$('sid').value-1);$('next').onclick=()=>go(+$('sid').value+1);
+for(let b of document.querySelectorAll('[data-id]'))b.onclick=()=>go(+b.dataset.id);
+$('zoom').onclick=()=>{zoom=!zoom;$('zoom').textContent=zoom?'全层地图':'局部放大';draw()};$('run').onclick=run;$('reset').onclick=()=>{init();run()};
+$('bias').oninput=()=>$('v').textContent=$('bias').value+' dB';
+for(const id of ['bias','k','drop'])$(id).onchange=run;
+$('csv').onclick=()=>{const str=['id,n,ms,visible,known,true_x,true_y,dae_x,dae_y,error_m,k,knn_x,knn_y,bias_db,removed',...out.tracks.map(t=>[data.id,t.t,t.ms,t.visible,t.known,...data.truth,...t.xy,dist(t.xy,data.truth),out.k,...t.knn,$('bias').value,$('drop').value].join(','))].join('\r\n');let a=document.createElement('a');a.download=data.id+'.csv';a.href=URL.createObjectURL(new Blob([str],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('csv').onkeydown=e=>{if(e.key==='Enter')$('csv').click()};window.addEventListener('resize',draw);base.onload=()=>go(102);base.src='/floor.png';
+</script></body></html>

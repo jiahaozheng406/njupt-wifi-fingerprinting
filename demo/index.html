@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>Wi-Fi 指纹定位 · 四帧回放</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+<path d="M2 8Q17 -3 32 8M7 14Q17 6 27 14M12 20Q17 16 22 20"/></g>
+<circle cx="17" cy="25" r="2.8" fill="currentColor"/></svg>南京邮电大学 <span>无线定位技术</span></div>
+<div class="compact mono">OpenHPS <b> / </b> OFFLINE REPLAY</div></header>
+<main>
+<div class="intro"><div><h1>连续两次定位相同，就能停吗？</h1>
+<p>同一位置连续扫描四次，多等一帧能减少多少误差？</p></div>
+<div class="chooser">
+<label for="query">查询编号</label>
+<select id="query" aria-label="选择查询"></select><button id="prev" aria-label="上一条">←</button><button id="next" aria-label="下一条">→</button>
+</div></div>
+<nav aria-label="典型查询">
+<button data-id="102">102　重复后改善</button><button data-id="50">050　重复后退化</button><button data-id="86">086　正常更新</button>
+</nav>
+<section class="analysis">
+<div class="floor">
+<div class="sectionhead"><h2>位置估计</h2><div><span id="bearing"></span><button id="zoom" class="text">全层视图</button></div></div>
+<canvas id="map" role="img" aria-label="在公共楼层图上比较参考位置与两种预测"></canvas>
+<div class="legend"><span><b class="true">✚</b> 真实位置</span><span><b class="dae">●</b> True-DAE</span><span><b class="knn">◆</b> WKNN</span><span><b class="ghost">○</b> 上一帧 DAE</span></div>
+<div id="coord" class="coord"></div></div>
+<div class="results"><div class="sectionhead"><h2>累计定位误差 <small>/ m</small></h2><button class="text" id="play">从头播放</button></div>
+<div id="frames" class="frames"></div>
+<div class="stathead"><b>当前帧</b><span id="timing" class="mono"></span></div>
+<p id="explain" aria-live="polite"></p>
+</div></section>
+<section class="compare">
+<div><h3>稳定即停 <small>Stop</small></h3><strong id="stop"></strong></div>
+<span class="arrow" aria-hidden="true">→</span>
+<div><h3>等待不同扫描 <small>Guard</small></h3><strong id="guard"></strong></div>
+<div class="verdict"><span id="wait"></span><strong id="outcome"></strong></div>
+</section>
+<section class="aggregate">
+<div class="sectionhead"><h2>全部 120 条查询</h2><span class="key"><b class="knn">改善 20</b>　<b class="dae">退化 11</b>　持平 89</span></div>
+<p>每根线表示一条查询的误差变化，向上表示改善。点选图中任一位置可切换样本。</p>
+<canvas id="diff" role="img" aria-label="每条查询的 Stop 误差减 Guard 误差，单位米"></canvas>
+</section>
+<footer><p>数据来自 OpenHPS 公开测试集。本站展示预计算的静止点结果，地图线段表示位置误差。时间从每条记录的第一帧算起。</p>
+<p><a href="../docs/method.md">实验方法</a>　·　<a href="../results/stopping.csv">停止策略数据</a>　·　<a href="https://doi.org/10.5281/zenodo.4744380" rel="noreferrer">OpenHPS 2021</a></p></footer>
+</main>
+<script src="frames.js"></script>
+<script src="viewer.js"></script>
+</body></html>
