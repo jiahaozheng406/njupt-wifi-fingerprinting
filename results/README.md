@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [实验方法](../docs/method.md) · [如何复算](../docs/reproduce.md)
 
-每张表都来自同一实验协议的公开 Wi-Fi 数据。表中的角度以度计，距离以米计，时间以秒计。`scope` 取 HPS、S3 或 A5，分别表示 OpenHPS、UJI 的主设备跨月序列和末月第二设备序列。
+本目录顶层的 11 张表使用公开 Wi-Fi 数据。表中的角度以度计，距离以米计，时间以秒计。`scope` 取 HPS、S3 或 A5，分别表示 OpenHPS、UJI 的主设备跨月序列和末月第二设备序列。
 
 | 文件 | 每一行对应的对象 | 重点字段 |
 |:---|:---|:---|
@@ -31,3 +31,13 @@
 [frames.js](../demo/frames.js) 按 1–120 排列公开测试序列。每条记录包含参考坐标 `xy`、朝向 `heading`、首对重复标志、两种规则的停止帧和四个累计窗口。各帧的 `ms` 是相对第一帧的毫秒数，`aps` 为累计已知地址数，`dae`、`perm` 和 `knn` 为三种模型的二维预测。页面重点显示 True-DAE 和 WKNN。原始时钟、接入点地址和强度向量不在该文件中。
 
 完整逐样本表在本地运行后写入 `runs/<name>/results/`。公开字段选择逻辑见 [snapshot.py](../tools/snapshot.py)。
+
+## 校内网格汇总
+
+[网格实验](../docs/grid.md)以格为距离单位。以下五张表单独存放，不进入公开数据训练与复算流程。
+
+- [comparison.csv](grid/comparison.csv)　单窗结果及不同的训练覆盖条件。
+- [neighbors.csv](grid/neighbors.csv)　相同五折下的 KNN、WKNN 均值。
+- [prefix.csv](grid/prefix.csv)　固定 229 个起点，一至四个窗口的累计估计。
+- [stress.csv](grid/stress.csv)　强弱地址删减、整体偏移与零值重训。
+- [paired.csv](grid/paired.csv)　前项减后项以及按位置重采样的 95% 区间。

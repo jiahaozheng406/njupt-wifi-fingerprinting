@@ -36,3 +36,12 @@ __pycache__/
 Thumbs.db
 *.csv
 !results/*.csv
+*.db
+*.db-*
+*.sqlite3
+# Local grid measurements remain private. Only the reviewed summaries are tracked.
+!results/grid/comparison.csv
+!results/grid/neighbors.csv
+!results/grid/paired.csv
+!results/grid/prefix.csv
+!results/grid/stress.csv

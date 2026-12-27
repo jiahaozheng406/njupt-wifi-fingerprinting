@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校内网格验证 · Wi-Fi 指纹定位</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1120px;padding:0 4%;color:#282321;font:16px/1.65 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}header,nav,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-top:5px solid #a72147;justify-content:space-between;font-size:14px;padding:14px 0;border-bottom:1px solid #ccc4b8}a{color:#91203d}h1,h2,p{margin:0}h1,h2{font-family:Georgia,SimSun,serif}h1{font-size:clamp(28px,4vw,41px);margin:30px 0 6px}p{color:#5c5753}.lead{max-width:880px}nav{border-bottom:1px solid #372e28;gap:2px;margin:21px 0}button{cursor:pointer;border:0;background:white;font:inherit;padding:9px 15px;border-bottom:3px solid transparent;color:inherit}button:hover{background:#f9f5ef}button[aria-pressed=true]{color:#93213f;font-weight:600;border-color:#93213f}.legend{font-size:14px;justify-content:center}.legend i{display:inline-block;width:22px;margin:0 7px 3px 0;border-top:3px solid}.result{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(240px,1fr);align-items:center;gap:30px;margin:15px 0 30px}aside{border-left:1px solid #cac3ba;padding:0 0 0 28px}aside strong{font:600 28px/1.5 Georgia,SimSun,serif;color:#a72147}aside select{display:block;width:100%;font:inherit;background:white;border:1px solid #a09892;padding:5px;margin:4px 0 10px}svg{display:block;width:100%;height:auto}svg text{font:16px "Times New Roman",SimSun,serif;fill:#4c4641}.wrap{overflow:auto}table{border-collapse:collapse;font-size:14px;width:100%;margin:8px 0 10px}th,td{padding:6px 13px;text-align:right;white-space:nowrap;border-bottom:1px solid #e4ddd3}th{background:#f3f1ef}th:first-child,td:first-child{text-align:left}tr.selected{background:#fff0e0}footer{padding:16px 0 26px;color:#675e55;font-size:14px}h2{font-size:21px}@media(max-width:720px){.result{grid-template-columns:1fr;gap:8px}button{padding:8px;font-size:14px}aside{padding-left:14px}header{gap:5px}svg text{font-size:18px}}
+</style>
+<header><span>南京邮电大学　/　无线定位技术</span><a href="index.html">返回 OpenHPS 逐帧回放</a></header>
+<main><h1>多等三个窗口，误差能降低多少？</h1>
+<p class="lead">校内 46 个网格点共保留 929 个五秒窗口。把同一位置的记录放在同一折，逐次留出整组位置。下图用格表示距离，每个值都来自实际运行的汇总结果。</p>
+<nav aria-label="实验主题"><button>窗口长度</button><button>近邻数量</button><button>信号干预</button></nav>
+<div class="result"><div><div class="legend" id="keys"></div><svg id="plot" viewBox="0 0 550 280" role="img" aria-label="平均误差，单位为格"></svg></div>
+<aside><label><span id="axis"></span><select id="pick"></select></label>
+<div id="answer" aria-live="polite"></div><p id="text"></p></aside></div>
+<h2 id="title"></h2><div class="wrap"><table id="table"></table></div></main>
+<footer>本页仅使用跨位置汇总值，可离线查看。窗口比较取同一批 229 个起点。信号扰动和近邻比较使用全部 929 条原始查询。<a href="../docs/grid.md">测量与统计方法</a></footer>
+<script id="values" type="application/json">{"prefix":[{"method":"PermAE","windows":1,"n":229,"points":46,"mean":1.1729014,"median":1.0851603,"rmse":1.3814805,"p90":2.0099481,"maximum":4.690315,"within1":0.4497817},{"method":"PermAE","windows":2,"n":229,"points":46,"mean":0.9262288,"median":0.8348204,"rmse":1.0967982,"p90":1.702046,"maximum":3.0197807,"within1":0.6157205},{"method":"PermAE","windows":3,"n":229,"points":46,"mean":0.8197882,"median":0.7618284,"rmse":0.9705322,"p90":1.5305523,"maximum":2.4722341,"within1":0.6855895},{"method":"PermAE","windows":4,"n":229,"points":46,"mean":0.7874339,"median":0.697548,"rmse":0.9327417,"p90":1.4609647,"maximum":2.4261247,"within1":0.6855895},{"method":"RealAE","windows":1,"n":229,"points":46,"mean":1.0129272,"median":0.9035454,"rmse":1.2014432,"p90":1.8039375,"maximum":3.8309677,"within1":0.5633188},{"method":"RealAE","windows":2,"n":229,"points":46,"mean":0.8599765,"median":0.8103819,"rmse":1.0212626,"p90":1.6122819,"maximum":2.8944503,"within1":0.6462882},{"method":"RealAE","windows":3,"n":229,"points":46,"mean":0.7813856,"median":0.7129231,"rmse":0.9266706,"p90":1.488605,"maximum":2.5000757,"within1":0.7030568},{"method":"RealAE","windows":4,"n":229,"points":46,"mean":0.7706798,"median":0.6755336,"rmse":0.908227,"p90":1.4181481,"maximum":2.4362093,"within1":0.6855895},{"method":"WKNN5","windows":1,"n":229,"points":46,"mean":1.2996627,"median":1.0,"rmse":1.6236605,"p90":2.3970059,"maximum":5.6115171,"within1":0.4847162},{"method":"WKNN5","windows":2,"n":229,"points":46,"mean":1.074372,"median":1.0,"rmse":1.3110251,"p90":1.9639,"maximum":4.9052562,"within1":0.5371179},{"method":"WKNN5","windows":3,"n":229,"points":46,"mean":1.0278919,"median":1.0,"rmse":1.2102396,"p90":1.9989554,"maximum":3.6192791,"within1":0.5502183},{"method":"WKNN5","windows":4,"n":229,"points":46,"mean":1.063856,"median":1.0,"rmse":1.2436725,"p90":1.995902,"maximum":3.6198617,"within1":0.5283843}],"knn":[{"K":1,"KNN":1.6460088,"WKNN":1.6460088},{"K":3,"KNN":1.3513877,"WKNN":1.3445104},{"K":5,"KNN":1.2865767,"WKNN":1.2793824},{"K":7,"KNN":1.2895037,"WKNN":1.281696},{"K":9,"KNN":1.3090494,"WKNN":1.2980882},{"K":11,"KNN":1.3363635,"WKNN":1.3242827},{"K":15,"KNN":1.3886681,"WKNN":1.3732194}],"stress":[{"condition":"clean","n":929,"points":46,"mean":0.9784767,"median":0.8765941,"rmse":1.1505847,"p90":1.767289,"maximum":3.8309677,"within1":0.5791173},{"condition":"minus6","n":929,"points":46,"mean":0.9830733,"median":0.8645456,"rmse":1.1568285,"p90":1.7773083,"maximum":3.8688644,"within1":0.5748116},{"condition":"plus6","n":929,"points":46,"mean":0.977702,"median":0.8842164,"rmse":1.1482183,"p90":1.7569346,"maximum":3.7996969,"within1":0.5769645},{"condition":"random25","n":929,"points":46,"mean":1.0536549,"median":0.949635,"rmse":1.2400615,"p90":1.9194569,"maximum":5.6532456,"within1":0.5291084},{"condition":"strong25","n":929,"points":46,"mean":1.2475499,"median":1.1140385,"rmse":1.4548331,"p90":2.2348858,"maximum":4.5964015,"within1":0.4413348},{"condition":"weak25","n":929,"points":46,"mean":1.1559238,"median":1.0347821,"rmse":1.3707765,"p90":2.145255,"maximum":4.6463837,"within1":0.4768568},{"condition":"zero_absent","n":929,"points":46,"mean":0.9750614,"median":0.8744102,"rmse":1.1461339,"p90":1.7609227,"maximum":3.864036,"within1":0.5812702}]}</script>
+<script>
+'use strict';
+const $=x=>document.getElementById(x),num=x=>x.toFixed(3),D=JSON.parse($('values').textContent);
+const colors=['#aa2245','#087270','#bb612a'];
+const stress={clean:'原始',minus6:'−6 dB',plus6:'+6 dB',random25:'随机删',strong25:'删最强',weak25:'删最弱',zero_absent:'零值缺失'};
+const series=[
+{names:['True-DAE','Perm-DAE','WKNN'],x:'累计窗口数',title:'同一起点的平均定位误差（格）',rows:[1,2,3,4].map(w=>[String(w),...['RealAE','PermAE','WKNN5'].map(m=>D.prefix.find(r=>r.method===m&&r.windows===w).mean)]),sel:3,why:'首窗到四窗平均减少 0.242 格。153 组误差减小，另有 76 组增大。四窗平均值不能代表每个位置的变化。'},
+{names:['WKNN','KNN'],x:'近邻数 K',title:'整点留出的平均定位误差（格）',rows:D.knn.map(r=>[String(r.K),r.WKNN,r.KNN]),sel:2,why:'同一组参考指纹，KNN 使用等权均值，WKNN 使用距离倒数权重。主比较固定 K = 5，其他取值用于灵敏度分析。'},
+{names:['True-DAE'],x:'干预方式',title:'不同输入条件下的平均误差（格）',rows:Object.keys(stress).map(k=>[stress[k],D.stress.find(r=>r.condition===k).mean]),sel:4,why:'三种删减都去掉四分之一的可见地址，随机删除每窗重复 24 次。零值缺失一项在建库和查询时均处理零值，另行重训。'}];
+let t=0;
+function load(i){t=i;let a=series[i];document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+$('pick').replaceChildren(...a.rows.map((row,j)=>new Option(row[0],j)));$('pick').value=a.sel;$('axis').textContent=a.x;$('title').textContent=a.title;$('text').textContent=a.why;
+$('keys').innerHTML=a.names.map((name,j)=>'<span><i style="border-color:'+colors[j]+'"></i>'+name+'</span>').join('');paint()}
+function paint(){
+ const a=series[t],k=+$('pick').value,row=a.rows[k];let [low,high,step]=[[.6,1.4,.2],[1.2,1.8,.15],[0,1.5,.3]][t];
+ const X=j=>t===1?68+(Number(a.rows[j][0])-1)*31:68+(440*j)/(a.rows.length-1),Y=v=>230-189*(v-low)/(high-low);
+ const text=(x,y,msg)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle">'+msg+'</text>';
+ let s=text(45,20,'误差 / 格');
+ for(let v=low;v<high+.001;v+=step)s+='<path d="M48 '+Y(v)+'H536" stroke="#dad4cc"/>'+text(24,Y(v)+5,Number(v.toFixed(2)));
+ s+='<path d="M'+X(k)+' 32V235" stroke="#635953" stroke-dasharray="4 4"/>';
+ a.rows.forEach((r,i)=>s+=text(X(i),258,r[0]));
+ a.names.forEach((name,j)=>{
+  if(t<2)s+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2" points="'+a.rows.map((v,i)=>[X(i),Y(v[j+1])].join(',')).join(' ')+'"/>';
+  a.rows.forEach((v,i)=>s+=(t<2?'<circle cx="'+X(i)+'" cy="'+Y(v[j+1])+'" r="'+(k===i?6:4)+'" stroke="'+colors[j]+'" stroke-width="2" fill="'+(k===i?colors[j]:'white')+'"/>':'<rect x="'+(X(i)-19)+'" y="'+Y(v[1])+'" width="38" height="'+(230-Y(v[1]))+'" fill="'+(k===i?colors[0]:'#edac78')+'"/>'))});
+ $('plot').innerHTML=s;
+ $('answer').innerHTML='<small>'+a.names[0]+' 平均误差</small><br><strong>'+num(row[1])+' 格</strong>';
+ $('table').innerHTML='<thead><tr>'+[a.x,...a.names].map(z=>'<th>'+z+'</th>').join('')+'</tr></thead><tbody>'+a.rows.map((r,i)=>'<tr class="'+(i===k?'selected':'')+'"><td>'+r[0]+'</td>'+r.slice(1).map(v=>'<td>'+num(v)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+}
+$('pick').onchange=paint;document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>load(i));load(0);
+</script></html>
