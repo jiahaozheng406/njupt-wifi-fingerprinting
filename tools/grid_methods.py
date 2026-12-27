@@ -75,6 +75,14 @@ def paired_interval(first, second, group, seed=20261224, draws=10000):
     return float(delta.mean()), float(low), float(high)
 
 
+def within_one(errors):
+    """Fraction within one grid unit, including numerical ties at its boundary."""
+    errors = np.asarray(errors, dtype=float)
+    if errors.ndim != 1 or not errors.size or not np.all(np.isfinite(errors) & (errors >= 0)):
+        raise ValueError("Expected a nonempty vector of finite, nonnegative distances.")
+    return float(np.mean(errors <= 1.0 + 1e-9))
+
+
 def evaluate_knn(signals, xy, group, k_values=K_GRID):
     """Return pooled out-of-fold means. Only references provide coordinates to the estimator."""
     signals, xy, group = map(np.asarray, (signals, xy, group))

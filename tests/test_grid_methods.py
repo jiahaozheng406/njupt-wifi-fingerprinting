@@ -9,10 +9,17 @@ from tools.grid_methods import (
     observed_means,
     paired_interval,
     position_folds,
+    within_one,
 )
 
 
 class GridMethodsTest(unittest.TestCase):
+    def test_one_unit_ties(self):
+        self.assertEqual(within_one([0.1, 1.0, np.nextafter(1.0, 2.0), 1.00001]), 0.75)
+        for invalid in [[], [np.nan], [-0.1]]:
+            with self.assertRaises(ValueError):
+                within_one(invalid)
+
     def test_group_isolation(self):
         labels = np.repeat(np.arange(6), 2)
         seen = []
